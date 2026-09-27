@@ -1,0 +1,20 @@
+# ── 百度网盘 MCP：经本地转接桥接入 DSH ────────────────────────────────────
+# 为什么需要桥：官方 MCP 只提供远程 SSE，而 DSH 的 MCP 客户端只支持 stdio / Streamable HTTP。
+# 把下面整块贴到你的 profile patch 文件（例如 $DSH_HOME/profiles/web/cordis.patch.yml）末尾即可。
+# 卸载：删掉这个 - insert 块。
+- insert:
+    - id: mcp-baidu-pan
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: baidu-pan
+        transport: stdio
+        # 改成你自己的 node 绝对路径（Windows 示例；macOS/Linux 用 `which node` 的结果）
+        command: C:/nvm4w/nodejs/node.exe
+        args:
+          # 改成你把本项目 clone 到的绝对路径
+          - D:/tools/baidu-pan-organizer/src/bridge.mjs
+          - --token-file
+          - D:/tools/baidu-pan-organizer/baidu-pan-mcp.env
+        failOnStartupError: false
+        reconnect:
+          enabled: true

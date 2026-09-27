@@ -1,0 +1,20 @@
+# 永远不要提交 token
+baidu-pan-mcp.env
+!baidu-pan-mcp.env.example
+
+# 运行产物（含你的真实文件名，绝不入库）
+scan-out/
+apply-log.jsonl
+classify.config.json
+核对报告*.json
+
+# 渲染与本地工具
+.render/
+node_modules/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.bak

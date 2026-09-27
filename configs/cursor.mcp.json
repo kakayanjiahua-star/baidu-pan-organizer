@@ -1,0 +1,13 @@
+{
+  "_comment": "Cursor / Cline / 其他支持 mcpServers 的客户端：把这段并进你的 mcp.json",
+  "mcpServers": {
+    "baidu-pan": {
+      "command": "node",
+      "args": [
+        "/ABSOLUTE/PATH/TO/baidu-pan-organizer/src/bridge.mjs",
+        "--token-file",
+        "/ABSOLUTE/PATH/TO/baidu-pan-organizer/baidu-pan-mcp.env"
+      ]
+    }
+  }
+}

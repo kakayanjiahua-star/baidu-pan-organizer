@@ -1,0 +1,61 @@
+#!/bin/sh
+# ---------------------------------------------------------------------------
+# baidu-pan-organizer pre-commit privacy guard
+#
+# 拦住会泄露「凭据 / 个人数据 / 你的真实网盘清单」的提交。
+# 只扫描**已暂存**的内容；二进制文件（图片）由 grep -I 自动跳过，不会误报。
+#
+# 启用一次：  git config core.hooksPath .githooks
+# 故意绕过：  git commit --no-verify
+# ---------------------------------------------------------------------------
+set -u
+fail=0
+
+files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$files" ] && exit 0
+
+check() {
+  pattern="$1"; label="$2"; allow="${3:-}"
+  for f in $files; do
+    case "$f" in .githooks/*) continue ;; esac          # 不扫这个钩子自己
+    hits=$(git show ":$f" 2>/dev/null | grep -InE "$pattern" || true)
+    if [ -n "$allow" ]; then
+      hits=$(printf '%s\n' "$hits" | grep -vE "$allow" || true)
+    fi
+    if [ -n "$hits" ]; then
+      printf '\n[BLOCKED] %s  (file: %s)\n' "$label" "$f"
+      printf '%s\n' "$hits" | head -n 3 | sed 's/^/    /'
+      fail=1
+    fi
+  done
+}
+
+# --- 凭据 -------------------------------------------------------------------
+check '[0-9]{3}\.[0-9a-f]{32}\.[A-Za-z0-9_-]{15,}'                  '百度网盘 access token'
+check 'BAIDU_PAN_TOKEN[[:space:]]*=[[:space:]]*[A-Za-z0-9._-]{20,}'  '写死的 BAIDU_PAN_TOKEN'
+check 'gh[pousr]_[A-Za-z0-9]{20,}'                                  'GitHub token'
+check 'sk-[A-Za-z0-9]{20,}'                                         'API key (sk-...)'
+check '[0-9a-f]{64}'                                                '64 位疑似密钥'
+
+# --- 个人数据 ---------------------------------------------------------------
+check '[A-Za-z]:\\+Users\\+[A-Za-z0-9._-]+'               '个人 Windows 路径'
+check '/Users/[A-Za-z0-9._-]+/'                           '个人 macOS 路径'
+check '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'    '邮箱地址' 'noreply\.github\.com|users\.noreply\.github\.com'
+check '192\.168\.[0-9]{1,3}\.[0-9]{1,3}'                  '内网 IP'
+check '10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}'            '内网 IP'
+check 'kakayanjiahua[^-]'                                 '个人账号名' 'kakayanjiahua-star'
+
+# --- 你的真实网盘数据（这几类文件一律不许进仓库）---------------------------
+for f in $files; do
+  case "$f" in
+    scan-out/*|apply-log.jsonl|classify.config.json)
+      printf '\n[BLOCKED] 运行产物/真实清单不允许提交  (file: %s)\n' "$f"
+      fail=1 ;;
+  esac
+done
+
+if [ "$fail" -ne 0 ]; then
+  printf '\n提交被拒绝：请清掉上面这些内容，确实需要时用 --no-verify（不推荐）。\n\n'
+  exit 1
+fi
+exit 0

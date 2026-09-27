@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="360" viewBox="0 0 1120 360" role="img" aria-label="整理工作流：扫描 → 地图 → 方案 → 执行 → 核对">
+  <defs>
+    <linearGradient id="step" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1120" height="360" fill="#F8FAFC"/>
+  <text x="56" y="54" font-family="PingFang SC, Microsoft YaHei, Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#0F172A">五步工作流：先看清，再动手，动完必核对</text>
+  <text x="56" y="84" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="15" fill="#64748B">每一步都有独立脚本，可单独跑、可断点重跑；关键一步"方案"必须你点头才执行。</text>
+
+  <!-- 五个步骤 -->
+  <g font-family="PingFang SC, Microsoft YaHei, Segoe UI, sans-serif">
+    <!-- 1 -->
+    <rect x="56" y="120" width="184" height="150" rx="14" fill="url(#step)" stroke="#CBD5E1"/>
+    <circle cx="88" cy="152" r="16" fill="#0EA5E9"/><text x="88" y="158" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+    <text x="112" y="158" font-size="16" font-weight="700" fill="#0F172A">扫描</text>
+    <text x="72" y="192" font-size="13" fill="#475569">递归拉全盘清单</text>
+    <text x="72" y="214" font-size="13" fill="#475569">断点续扫</text>
+    <text x="72" y="236" font-size="13" fill="#475569">限流自动退避</text>
+    <text x="72" y="256" font-size="12" fill="#94A3B8">scan.mjs</text>
+
+    <!-- 2 -->
+    <rect x="264" y="120" width="184" height="150" rx="14" fill="url(#step)" stroke="#CBD5E1"/>
+    <circle cx="296" cy="152" r="16" fill="#0EA5E9"/><text x="296" y="158" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+    <text x="320" y="158" font-size="16" font-weight="700" fill="#0F172A">出地图</text>
+    <text x="280" y="192" font-size="13" fill="#475569">类型 / 大文件 TOP</text>
+    <text x="280" y="214" font-size="13" fill="#475569">疑似重复（md5）</text>
+    <text x="280" y="236" font-size="13" fill="#475569">最乱目录 / 深层嵌套</text>
+    <text x="280" y="256" font-size="12" fill="#94A3B8">analyze.mjs</text>
+
+    <!-- 3 -->
+    <rect x="472" y="120" width="184" height="150" rx="14" fill="url(#step)" stroke="#CBD5E1"/>
+    <circle cx="504" cy="152" r="16" fill="#0EA5E9"/><text x="504" y="158" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+    <text x="528" y="158" font-size="16" font-weight="700" fill="#0F172A">出方案</text>
+    <text x="488" y="192" font-size="13" fill="#475569">按你的配置定分类</text>
+    <text x="488" y="214" font-size="13" fill="#475569">拿不准 → 待确认</text>
+    <text x="488" y="236" font-size="13" fill="#475569">先给清单，等你点头</text>
+    <text x="488" y="256" font-size="12" fill="#94A3B8">plan.mjs</text>
+
+    <!-- 4 -->
+    <rect x="680" y="120" width="184" height="150" rx="14" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.6"/>
+    <circle cx="712" cy="152" r="16" fill="#38BDF8"/><text x="712" y="158" font-size="15" font-weight="700" fill="#082F49" text-anchor="middle">4</text>
+    <text x="736" y="158" font-size="16" font-weight="700" fill="#FFFFFF">执行</text>
+    <text x="696" y="192" font-size="13" fill="#CBD5E1">先干跑，再 --go</text>
+    <text x="696" y="214" font-size="13" fill="#CBD5E1">一次一个 · 留痕可回滚</text>
+    <text x="696" y="236" font-size="13" fill="#CBD5E1">重名宁可报错不改名</text>
+    <text x="696" y="256" font-size="12" fill="#64748B">apply.mjs</text>
+
+    <!-- 5 -->
+    <rect x="888" y="120" width="176" height="150" rx="14" fill="url(#step)" stroke="#CBD5E1"/>
+    <circle cx="920" cy="152" r="16" fill="#22C55E"/><text x="920" y="158" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+    <text x="944" y="158" font-size="16" font-weight="700" fill="#0F172A">核对</text>
+    <text x="904" y="192" font-size="13" fill="#475569">按文件ID查真实位置</text>
+    <text x="904" y="214" font-size="13" fill="#475569">到位 / 没动 / 落别处</text>
+    <text x="904" y="236" font-size="13" fill="#475569">不信"没报错"</text>
+    <text x="904" y="256" font-size="12" fill="#94A3B8">verify.mjs</text>
+  </g>
+
+  <g stroke="#94A3B8" stroke-width="3" stroke-linecap="round">
+    <path d="M242 195 L258 195"/><path d="M450 195 L466 195"/><path d="M658 195 L674 195"/><path d="M866 195 L882 195"/>
+  </g>
+
+  <rect x="56" y="296" width="1008" height="44" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="80" y="324" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="14" fill="#065F46">全程只改路径，不动一个字的内容；没有删除接口，所以这套工具永远不会删你的文件。</text>
+</svg>

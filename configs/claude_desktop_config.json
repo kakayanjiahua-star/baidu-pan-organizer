@@ -1,0 +1,13 @@
+{
+  "_comment": "Claude Desktop：并进 claude_desktop_config.json（macOS: ~/Library/Application Support/Claude/）",
+  "mcpServers": {
+    "baidu-pan": {
+      "command": "node",
+      "args": [
+        "/ABSOLUTE/PATH/TO/baidu-pan-organizer/src/bridge.mjs",
+        "--token-file",
+        "/ABSOLUTE/PATH/TO/baidu-pan-organizer/baidu-pan-mcp.env"
+      ]
+    }
+  }
+}

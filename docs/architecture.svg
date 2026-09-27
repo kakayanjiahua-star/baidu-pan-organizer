@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="440" viewBox="0 0 1120 440" role="img" aria-label="工作原理：客户端 → 转接桥 → 百度网盘官方 MCP">
+  <defs>
+    <linearGradient id="flow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#6366F1"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="440" fill="#F8FAFC"/>
+  <text x="56" y="54" font-family="PingFang SC, Microsoft YaHei, Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#0F172A">工作原理：为什么要一个"桥"</text>
+  <text x="56" y="84" font-family="PingFang SC, Microsoft YaHei, Segoe UI, sans-serif" font-size="15" fill="#64748B">百度网盘官方 MCP 只提供远程 SSE；而一半 AI 客户端只认 stdio —— 桥负责翻译这两边的话。</text>
+
+  <!-- 客户端 -->
+  <g font-family="PingFang SC, Microsoft YaHei, Segoe UI, sans-serif">
+    <rect x="56" y="130" width="240" height="150" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="176" y="164" font-size="17" font-weight="700" fill="#0F172A" text-anchor="middle">AI 客户端</text>
+    <text x="176" y="192" font-size="14" fill="#475569" text-anchor="middle">DSH / Cursor / Cline</text>
+    <text x="176" y="214" font-size="14" fill="#475569" text-anchor="middle">Claude Desktop / Codex</text>
+    <rect x="96" y="234" width="160" height="30" rx="15" fill="#E0F2FE"/>
+    <text x="176" y="254" font-size="13" font-weight="600" fill="#0369A1" text-anchor="middle">只说 stdio</text>
+  </g>
+
+  <path d="M300 205 L396 205" stroke="url(#flow)" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
+  <text x="348" y="192" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#4F46E5" text-anchor="middle">stdio</text>
+  <text x="348" y="232" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#64748B" text-anchor="middle">JSON-RPC</text>
+
+  <!-- 桥 -->
+  <g font-family="PingFang SC, Microsoft YaHei, Segoe UI, sans-serif">
+    <rect x="400" y="122" width="300" height="166" rx="16" fill="#0F172A"/>
+    <text x="550" y="158" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">转接桥 bridge.mjs</text>
+    <text x="550" y="186" font-size="14" fill="#93C5FD" text-anchor="middle">零依赖 · 只用 Node 内置能力</text>
+    <g font-size="13" fill="#CBD5E1">
+      <text x="428" y="216">· 双向翻译 stdio ⇄ SSE</text>
+      <text x="428" y="240">· 认证失败立刻停，不盲目重试</text>
+      <text x="428" y="264">· 断线自动重连，日志走 stderr</text>
+    </g>
+  </g>
+
+  <path d="M704 205 L800 205" stroke="url(#flow)" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
+  <text x="752" y="192" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#4F46E5" text-anchor="middle">SSE</text>
+  <text x="752" y="232" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#64748B" text-anchor="middle">HTTPS</text>
+
+  <!-- 百度 -->
+  <g font-family="PingFang SC, Microsoft YaHei, Segoe UI, sans-serif">
+    <rect x="804" y="130" width="260" height="150" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="934" y="164" font-size="17" font-weight="700" fill="#0F172A" text-anchor="middle">百度网盘官方 MCP</text>
+    <text x="934" y="192" font-size="14" fill="#475569" text-anchor="middle">16 个工具：列目录 / 搜索 /</text>
+    <text x="934" y="214" font-size="14" fill="#475569" text-anchor="middle">移动 / 改名 / 建目录 / 分享…</text>
+    <rect x="856" y="234" width="156" height="30" rx="15" fill="#FEF3C7"/>
+    <text x="934" y="254" font-size="13" font-weight="600" fill="#B45309" text-anchor="middle">只有 SSE 入口</text>
+  </g>
+
+  <!-- 底部提示 -->
+  <rect x="56" y="330" width="1008" height="72" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <rect x="56" y="330" width="6" height="72" rx="3" fill="#38BDF8"/>
+  <text x="84" y="360" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="15" font-weight="700" fill="#0F172A">实测踩过的坑（README 有完整清单）</text>
+  <text x="84" y="386" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="14" fill="#475569">官方 <tspan font-weight="700" fill="#0F172A">/mcp</tspan> 是 404，只有 <tspan font-weight="700" fill="#0F172A">/sse</tspan>；本地 stdio 版只带"上传"一个工具；分类接口 <tspan font-weight="700" fill="#0F172A">xpan/file</tspan> 报 31064，要走 <tspan font-weight="700" fill="#0F172A">xpan/multimedia</tspan>。</text>
+</svg>
