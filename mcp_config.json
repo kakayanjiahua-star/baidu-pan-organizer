@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "pan": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/src/bridge.mjs"
+      ],
+      "env": {
+        "BAIDU_PAN_TOKEN": "${BAIDU_PAN_TOKEN}"
+      },
+      "variables": [
+        {
+          "name": "BAIDU_PAN_TOKEN",
+          "title": "Baidu Pan Access Token",
+          "description": "Baidu Netdisk OAuth access_token (see README Quick Start step 1)"
+        }
+      ]
+    }
+  }
+}

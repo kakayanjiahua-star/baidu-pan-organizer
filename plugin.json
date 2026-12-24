@@ -1,0 +1,17 @@
+{
+  "name": "baidu-pan",
+  "displayName": "Baidu Pan Organizer",
+  "description": "Organize Baidu Netdisk with a controllable 5-step pipeline (scan, map, plan, apply, verify) and a zero-dependency stdio-to-SSE MCP bridge.",
+  "version": "1.0.0",
+  "author": {
+    "name": "kakayanjiahua-star",
+    "url": "https://github.com/kakayanjiahua-star"
+  },
+  "homepage": "https://github.com/kakayanjiahua-star/baidu-pan-organizer",
+  "repository": "https://github.com/kakayanjiahua-star/baidu-pan-organizer",
+  "suggestedPrompts": [
+    "帮我自检百度网盘 MCP 连接，并看看根目录有哪些文件和文件夹",
+    "扫描我的百度网盘，生成网盘地图（类型分布、大文件、重复文件）",
+    "帮我制定一份百度网盘归类整理方案，先别执行移动"
+  ]
+}

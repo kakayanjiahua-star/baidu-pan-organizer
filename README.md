@@ -68,6 +68,7 @@ https://openapi.baidu.com/oauth/2.0/authorize?response_type=token&client_id=<你
 
 | 客户端 | 怎么接 |
 |---|---|
+| **Antigravity** | **方式 A（推荐，MCP + Skill 一起装）**：在仓库根目录执行 `agy plugin install .`（或复制到 `~/.gemini/config/plugins/baidu-pan/`），在 Antigravity 插件页填入 `BAIDU_PAN_TOKEN` 并启用即可<br/>**方式 B（仅手动配 MCP）**：把 [`configs/antigravity.mcp.json`](configs/antigravity.mcp.json) 的内容并进 `~/.gemini/config/mcp_config.json` |
 | **DSH / DeepSeek Harness** | 把 [`configs/dsh.cordis.patch.yml`](configs/dsh.cordis.patch.yml) 的内容贴进 `cordis.patch.yml`（热挂载即生效） |
 | **Cursor / Cline** | 把 [`configs/cursor.mcp.json`](configs/cursor.mcp.json) 的内容并进 `mcp.json` |
 | **Claude Desktop** | 把 [`configs/claude_desktop_config.json`](configs/claude_desktop_config.json) 并进 `claude_desktop_config.json` |
@@ -193,12 +194,15 @@ baidu-pan-organizer/
 ├── configs/             # 各客户端接入示例
 ├── examples/            # 假数据 + 示例配置（可直接跑通全程）
 ├── docs/                # 图与踩坑清单
+├── plugin.json          # Antigravity 插件清单（MCP + Skill 一体化安装）
+├── mcp_config.json      # Antigravity 插件内置 MCP 配置
+├── skills/              # Antigravity 插件内置 Skill 目录
 └── SKILL.md             # 给 Agent 的操作手册（放进 skills 目录即可）
 ```
 
 ## 给 Agent 用
 
-把 [`SKILL.md`](SKILL.md) 丢进你的技能目录（DSH：`$DSH_HOME/skills/`），AI 就会按"先扫描 → 出方案给你审 → 干跑 → 执行 → 核对"的顺序干活，不会上来就搬文件。
+把 [`SKILL.md`](SKILL.md) 丢进你的技能目录（DSH：`$DSH_HOME/skills/`；Antigravity 安装插件后会自动加载 `skills/baidu-pan-organizer/SKILL.md`），AI 就会按"先扫描 → 出方案给你审 → 干跑 → 执行 → 核对"的顺序干活，不会上来就搬文件。
 
 ## 路线图
 
