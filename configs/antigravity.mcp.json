@@ -1,0 +1,13 @@
+{
+  "_comment": "Antigravity 手动接入：把 baidu-pan 这一项并进 ~/.gemini/config/mcp_config.json（也支持把整个仓库直接作为 Antigravity Plugin 安装，同时启用 MCP 和 Skill）",
+  "mcpServers": {
+    "baidu-pan": {
+      "command": "node",
+      "args": [
+        "/ABSOLUTE/PATH/TO/baidu-pan-organizer/src/bridge.mjs",
+        "--token-file",
+        "/ABSOLUTE/PATH/TO/baidu-pan-organizer/baidu-pan-mcp.env"
+      ]
+    }
+  }
+}

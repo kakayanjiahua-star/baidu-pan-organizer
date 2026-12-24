@@ -64,9 +64,10 @@ Full list: [`docs/pitfalls.md`](docs/pitfalls.md) (Chinese).
 
 Never deletes · metadata-only moves · `ondup=fail` (no silent renames) · every step logged to `apply-log.jsonl` (reversible) · dry run by default · token stays local and is git-ignored · a pre-commit privacy gate ships with the repo.
 
-## Agent skill
+## Agent skill & Antigravity plugin
 
-Drop [`SKILL.md`](SKILL.md) into your skills folder and the agent will follow *scan → plan → your approval → dry run → execute → verify* instead of moving files blindly.
+- **Antigravity**: Install this repo directly as a plugin (`agy plugin install .`) to bundle both the MCP bridge (`mcp_config.json`) and the agent skill (`skills/baidu-pan-organizer/SKILL.md`), then set `BAIDU_PAN_TOKEN` on the plugin page. Or merge [`configs/antigravity.mcp.json`](configs/antigravity.mcp.json) into `~/.gemini/config/mcp_config.json`.
+- **Other clients**: Drop [`SKILL.md`](SKILL.md) into your skills folder and the agent will follow *scan → plan → your approval → dry run → execute → verify* instead of moving files blindly.
 
 ## License
 

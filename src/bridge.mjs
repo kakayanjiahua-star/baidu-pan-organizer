@@ -63,11 +63,13 @@ function readEnvFile(p) {
 }
 
 function resolveToken(opts) {
-  if (opts.token) return opts.token.trim();
-  if (process.env.BAIDU_PAN_TOKEN) return process.env.BAIDU_PAN_TOKEN.trim();
+  if (opts.token && opts.token.trim()) return opts.token.trim();
+  if (process.env.BAIDU_PAN_TOKEN && process.env.BAIDU_PAN_TOKEN.trim()) {
+    return process.env.BAIDU_PAN_TOKEN.trim();
+  }
   const file = findEnvFile(opts.tokenFile);
   const v = readEnvFile(file).BAIDU_PAN_TOKEN;
-  if (v) return v.trim();
+  if (v && v.trim()) return v.trim();
   return null;
 }
 
@@ -137,7 +139,7 @@ class BaiduSseSession {
         // 认证类失败：不自动重试、不反复刷新——那是需要人重新授权的环节，停下来等人处理。
         if (isAuthError(err)) {
           log("认证失败，已停止自动重试（需要人工重新授权）：", err.message);
-          log("→ 按 README 第一节重新拿 Access Token，写进 baidu-pan-mcp.env，然后重启 DSH 里的百度网盘连接。");
+          log("→ 按 README 第一节重新拿 Access Token，写进 baidu-pan-mcp.env（或客户端插件变量），然后重启 AI 客户端里的百度网盘连接。");
           this.stopped = true;
           try {
             this.abort.abort();
