@@ -60,7 +60,8 @@ node src/verify.mjs           # 到位 / 还没动 / 落在别处
 | `xpan/file?method=listall` 报 31064 | 用 `xpan/multimedia?method=listall&path=…&recursion=1` |
 | 翻页重复抓（实测 59.9 万 → 去重后 41.3 万） | `dedup.mjs` 按 fs_id 去重 |
 | `mkdir rtype=1` 造出 `名字_时间戳` 空壳 | 用 `rtype=0`，容忍"已存在" |
-| `file_move` 的 `newname` 是**文件名** | 别把"目标文件夹"当 `newname`，否则文件被改名 |
+| 官方 MCP 新版移除了 `file_move` | `apply.mjs` 已改为直调 `xpan/file?method=filemanager&opera=move` |
+| 移动接口的 `newname` 是**文件名** | 别把"目标文件夹"当 `newname`，否则文件被改名 |
 | `async=1` 不返回逐项结果 | 一律 `async=0` |
 | 目录列表有缓存，误判"没搬" | 核对用 `filemetas` 按 fs_id 查 path |
 | curl 里 `fsids=[1,2]` 被当通配 | 加 `-g` |
