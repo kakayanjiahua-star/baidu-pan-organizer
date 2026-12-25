@@ -35,9 +35,22 @@ function log(...a) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** 找 token 文件：显式参数 → 环境变量 → 当前目录 → 脚本上一级目录 → 脚本同目录 */
+function findEnvFile(explicit) {
+  if (explicit) return explicit;
+  if (process.env.BAIDU_PAN_ENV_FILE) return process.env.BAIDU_PAN_ENV_FILE;
+  const candidates = [
+    path.join(CWD, "baidu-pan-mcp.env"),
+    path.join(HERE, "..", "baidu-pan-mcp.env"),
+    path.join(HERE, "baidu-pan-mcp.env"),
+  ];
+  for (const c of candidates) if (fs.existsSync(c)) return c;
+  return candidates[0];
+}
+
 function token(tokenFile) {
   if (process.env.BAIDU_PAN_TOKEN) return process.env.BAIDU_PAN_TOKEN.trim();
-  const f = tokenFile || process.env.BAIDU_PAN_ENV_FILE || path.join(CWD, "baidu-pan-mcp.env");
+  const f = findEnvFile(tokenFile);
   const txt = fs.readFileSync(f, "utf8");
   const m = /BAIDU_PAN_TOKEN\s*=\s*(.+)/.exec(txt);
   if (!m) throw new Error(`在 ${f} 里找不到 BAIDU_PAN_TOKEN`);
@@ -179,6 +192,33 @@ async function createDir(tok, dir) {
   return j;
 }
 
+const AUTH_ERRNOS = new Set([-6, 110, 111, 2003]);
+
+/**
+ * 批量移动文件/目录：直调开放平台 xpan/file?method=filemanager&opera=move
+ * （官方 MCP 新版工具集已移除 file_move，改由开放平台 REST 接口直接执行）
+ */
+async function moveFiles(tok, filelist, { sync = true } = {}) {
+  const u = `https://pan.baidu.com/rest/2.0/xpan/file?method=filemanager&access_token=${encodeURIComponent(tok)}&opera=move`;
+  const body = new URLSearchParams({
+    async: sync ? "0" : "1",
+    filelist: JSON.stringify(filelist),
+    ondup: "fail",
+  });
+  const r = await fetch(u, {
+    method: "POST",
+    headers: { "User-Agent": "pan.baidu.com", Accept: "application/json" },
+    body,
+    signal: AbortSignal.timeout(120_000),
+  });
+  const text = await r.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`HTTP ${r.status} 非 JSON 返回：${text.slice(0, 200)}`);
+  }
+}
+
 function loadPlan(extraKeep) {
   const plan = JSON.parse(fs.readFileSync(path.join(OUT, "迁移清单.json"), "utf8"));
   const keep = new Set([...(plan.keep || []), ...(extraKeep || [])]);
@@ -275,26 +315,27 @@ async function main() {
     await sleep(400);
   }
 
-  // 2) 移动（批量）
-  const cli = new McpSse("https://mcp-pan.baidu.com/sse", tok);
-  await cli.start();
-  await cli.init();
+  // 2) 移动（批量，直调开放平台 xpan filemanager 接口）
   const ws = fs.createWriteStream(LOG, { flags: "a", encoding: "utf8" });
   let okCount = 0;
   let failCount = 0;
 
   for (let i = 0; i < todo.length; i += batchSize) {
     const batch = todo.slice(i, i + batchSize);
-    const filelist = batch.map((m) => ({ path: m.from, dest: m.to.replace(/\/[^/]+$/, ""), newname: m.to.split("/").pop() }));
+    const filelist = batch.map((m) => ({
+      path: m.from,
+      dest: m.to.replace(/\/[^/]+$/, "") || "/",
+      newname: m.to.split("/").pop(),
+      ondup: "fail",
+    }));
     let res;
-    const args = { filelist: JSON.stringify(filelist), ondup: "fail", async: sync ? "0" : "1" };
     try {
-      res = parseToolResult(await cli.callTool("file_move", args));
+      res = await moveFiles(tok, filelist, { sync });
     } catch (err) {
       log(`批次 ${i / batchSize + 1} 调用失败：${err.message}；等 60s 重试一次`);
       await sleep(60_000);
       try {
-        res = parseToolResult(await cli.callTool("file_move", args));
+        res = await moveFiles(tok, filelist, { sync });
       } catch (err2) {
         log(`批次仍失败：${err2.message}；记录后继续下一批`);
         for (const m of batch) ws.write(JSON.stringify({ at: new Date().toISOString(), from: m.from, to: m.to, ok: false, err: err2.message }) + "\n");
@@ -303,16 +344,33 @@ async function main() {
       }
     }
 
-    const infos = res?.info ?? [];
+    if (AUTH_ERRNOS.has(res?.errno)) {
+      log(`认证失败（errno=${res.errno} ${res.errmsg || res.show_msg || ""}），请重新授权更新 BAIDU_PAN_TOKEN，立即停止。`);
+      await new Promise((r) => ws.end(r));
+      process.exit(2);
+    }
+
+    const infos = Array.isArray(res?.info) ? res.info : [];
+    const infoByPath = new Map();
+    for (const item of infos) {
+      if (item?.path) infoByPath.set(item.path, item);
+    }
+
+    let batchOk = 0;
     for (let k = 0; k < batch.length; k++) {
       const m = batch[k];
-      const info = infos[k];
+      const info = infoByPath.get(m.from) ?? (infos.length === batch.length ? infos[k] : null);
       const ok = info ? info.errno === 0 : res?.errno === 0;
-      ws.write(JSON.stringify({ at: new Date().toISOString(), from: m.from, to: info?.to_path ?? m.to, ok, errno: info?.errno ?? res?.errno, bytes: m.bytes }) + "\n");
-      if (ok) okCount++;
-      else failCount++;
+      const itemErrno = info ? info.errno : res?.errno;
+      ws.write(JSON.stringify({ at: new Date().toISOString(), from: m.from, to: info?.to_path ?? m.to, ok, errno: itemErrno, bytes: m.bytes }) + "\n");
+      if (ok) {
+        okCount++;
+        batchOk++;
+      } else {
+        failCount++;
+      }
     }
-    log(`批次 ${Math.floor(i / batchSize) + 1}/${Math.ceil(todo.length / batchSize)} 完成：本批成功 ${infos.filter((x) => x.errno === 0).length}/${batch.length}（累计 成功 ${okCount} / 失败 ${failCount}）`);
+    log(`批次 ${Math.floor(i / batchSize) + 1}/${Math.ceil(todo.length / batchSize)} 完成：本批成功 ${batchOk}/${batch.length}（累计 成功 ${okCount} / 失败 ${failCount}）`);
     if (res?.errno === 31034) {
       log("触发限流，等 90s");
       await sleep(90_000);
@@ -322,7 +380,6 @@ async function main() {
   }
 
   await new Promise((r) => ws.end(r));
-  cli.stop();
   log(`执行结束：成功 ${okCount}，失败 ${failCount}。日志：${LOG}`);
   if (failCount) log(`失败项在日志里，重跑本脚本会自动重试（已成功的会跳过）。`);
 }

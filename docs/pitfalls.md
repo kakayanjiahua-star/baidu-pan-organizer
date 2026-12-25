@@ -44,10 +44,10 @@
 - **现象**：反复对已存在的目录 `create`，百度自动生成 `名字_20260925_192515` 这种副本（我们造出过 10 个）
 - **做法**：`rtype=0`（重名直接返回冲突），并把 `-8`（已存在）视为成功。
 
-### 9. `file_move` 的 `newname` 是"新文件名"
-- **现象**：想把握散的散文件收进「散文件/」文件夹，结果 **3 个文件被改名成"散文件""AE模板"**
-- **原因**：`filelist` 里 `dest` 是目标**文件夹**，`newname` 是该文件在目标下的**新名字**；把"文件夹名"填进 `newname` 就等于改名
-- **做法**：`dest` = 目标目录，`newname` = 原名（或明确想改成的新名）。改错了用 `file_rename` 改回。
+### 9. 官方 MCP 已移除 `file_move`，移动需直调 `xpan/filemanager`（且 `newname` 是"新文件名"）
+- **现象**：新版官方 MCP（22 工具版）移除了 `file_move` / `file_copy` / `file_rename`，调用会报 `tool 'file_move' not found`；另早前想把散文件收进「散文件/」文件夹时，误把文件夹名填进 `newname` 导致 **3 个文件被改名**
+- **原因**：`apply.mjs` 移动需直调开放平台 `xpan/file?method=filemanager&opera=move`；`filelist` 里 `dest` 是目标**文件夹**，`newname` 是该文件在目标下的**新名字**
+- **做法**：`apply.mjs` 已改为直调 `xpan/file?method=filemanager&opera=move`；传参时 `dest` = 目标目录，`newname` = 原名（或明确想改成的新名）。
 
 ### 10. `async=1` 的返回不可信
 - **现象**：日志里大批"失败"，实际服务端已受理并在几分钟后完成；没有 `info`、也没有 `taskid` 可跟
